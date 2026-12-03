@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'portal' %}">Mis proyectos</a></div>{% endblock %}
+{% block encabezado %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<div class="row g-3">
+<div class="col-lg-5"><div class="card mb-3"><div class="card-header">Avance</div><div class="card-body">
+{% with a=p.avance %}<div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1" style="height:1rem"><div class="progress-bar" style="width:{{ a }}%"></div></div><b>{{ a }} %</b></div>{% endwith %}
+<div class="small text-muted mt-2">Estado: {{ p.get_estado_display }}</div></div></div>
+<div class="card"><div class="card-header">Hitos del contrato</div><ul class="list-group list-group-flush">
+{% for h in hitos %}<li class="list-group-item d-flex justify-content-between"><span><i class="bi {% if h.pagado %}bi-check-circle-fill text-success{% else %}bi-circle text-muted{% endif %}"></i> {{ h.descripcion }}</span><small class="text-muted">{{ h.fecha_prevista|date:"d/m/Y" }}</small></li>
+{% empty %}<li class="list-group-item text-muted">Sin hitos registrados.</li>{% endfor %}</ul></div></div>
+<div class="col-lg-7"><div class="card mb-3"><div class="card-header">Entregables publicados</div>
+<table class="table mb-0"><thead><tr><th>Entregable</th><th>Versión</th><th>Publicado</th><th></th></tr></thead><tbody>
+{% for e in entregables %}<tr><td>{{ e.nombre }}</td><td>v{{ e.version }}</td><td>{{ e.fecha_publicacion|date:"d/m/Y" }}</td><td class="text-end"><a href="{% url 'entregable_descargar' e.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-download"></i> Descargar</a></td></tr>
+{% empty %}<tr><td colspan="4" class="text-muted text-center py-3">Aún no hay entregables publicados.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><div class="card-header">Reportes de calidad</div><ul class="list-group list-group-flush">
+{% for c, e in reportes %}<li class="list-group-item d-flex justify-content-between align-items-center"><span>{{ c.nombre }} <span class="badge text-bg-{{ c.estado|color }}">{{ c.get_estado_display }}</span></span>
+<a href="{% url 'reporte_calidad' e.pk %}?formato=pdf" target="_blank" class="btn btn-sm btn-outline-danger"><i class="bi bi-filetype-pdf"></i> Reporte</a></li>
+{% empty %}<li class="list-group-item text-muted">Los reportes estarán disponibles cuando las capas sean validadas.</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

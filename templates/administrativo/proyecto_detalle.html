@@ -1,0 +1,74 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'proyectos' %}">Proyectos</a> / {{ p.cliente }}</div>{% endblock %}
+{% block encabezado %}{{ p.nombre }} <span class="badge text-bg-{{ p.estado|color }} align-middle fs-6">{{ p.get_estado_display }}</span>{% endblock %}
+{% block acciones %}{% if es_gerente %}<a href="{% url 'proyecto_editar' p.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>{% endif %}{% endblock %}
+{% block contenido %}
+<ul class="nav nav-tabs mb-3">
+<li class="nav-item"><a class="nav-link {% if tab == 'resumen' %}active{% endif %}" href="?tab=resumen">Resumen</a></li>
+<li class="nav-item"><a class="nav-link {% if tab == 'cotizaciones' %}active{% endif %}" href="?tab=cotizaciones">Cotizaciones <span class="badge text-bg-light">{{ cotizaciones|length }}</span></a></li>
+<li class="nav-item"><a class="nav-link {% if tab == 'hitos' %}active{% endif %}" href="?tab=hitos">Hitos de pago <span class="badge text-bg-light">{{ hitos|length }}</span></a></li>
+<li class="nav-item"><a class="nav-link {% if tab == 'capas' %}active{% endif %}" href="?tab=capas">Capas geográficas <span class="badge text-bg-light">{{ capas|length }}</span></a></li>
+<li class="nav-item"><a class="nav-link {% if tab == 'entregables' %}active{% endif %}" href="?tab=entregables">Entregables <span class="badge text-bg-light">{{ entregables|length }}</span></a></li>
+</ul>
+
+{% if tab == 'resumen' %}
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header">Datos del proyecto</div><div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Cliente</dt><dd class="col-sm-8">{{ p.cliente }} ({{ p.cliente.get_tipo_display }})</dd>
+      <dt class="col-sm-4">País</dt><dd class="col-sm-8">{{ p.pais }}</dd>
+      <dt class="col-sm-4">Responsable</dt><dd class="col-sm-8">{{ p.responsable.get_full_name|default:p.responsable }}</dd>
+      <dt class="col-sm-4">Periodo</dt><dd class="col-sm-8">{{ p.fecha_inicio|date:"d/m/Y" }} – {{ p.fecha_fin|date:"d/m/Y" }}</dd>
+      <dt class="col-sm-4">Descripción</dt><dd class="col-sm-8">{{ p.descripcion|linebreaksbr|default:"—" }}</dd>
+    </dl></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header">Avance</div><div class="card-body">
+    {% with a=p.avance %}<div class="d-flex align-items-center gap-2 mb-3"><div class="progress flex-grow-1" style="height:1rem"><div class="progress-bar" style="width:{{ a }}%"></div></div><b>{{ a }} %</b></div>{% endwith %}
+    <div class="row text-center">
+      <div class="col"><div class="fs-4 fw-bold text-primary">{{ capas|length }}</div><div class="small text-muted">capas</div></div>
+      <div class="col"><div class="fs-4 fw-bold text-primary">{{ hitos|length }}</div><div class="small text-muted">hitos</div></div>
+      <div class="col"><div class="fs-4 fw-bold text-primary">{{ entregables|length }}</div><div class="small text-muted">entregables</div></div>
+    </div>
+    <hr><div class="small text-muted">Monto cotizado</div><div class="fs-5 fw-semibold">USD {{ p.monto_total|dinero }}</div>
+  </div></div></div>
+</div>
+
+{% elif tab == 'cotizaciones' %}
+{% if es_gerente %}<a href="{% url 'cotizacion_nueva' p.pk %}" class="btn btn-primary mb-3"><i class="bi bi-plus-lg"></i> Nueva cotización</a>{% endif %}
+{% for c in cotizaciones %}<div class="card mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+<span>COT-{{ c.id|stringformat:"04d" }} · {{ c.fecha|date:"d/m/Y" }} <span class="badge text-bg-{% if c.estado == 'APROBADA' %}success{% else %}{{ c.estado|color }}{% endif %}">{{ c.get_estado_display }}</span></span>
+<span>{% if es_gerente %}<a href="{% url 'cotizacion_editar' p.pk c.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>
+<a href="{% url 'cotizacion_pdf' c.pk %}" target="_blank" class="btn btn-sm btn-primary"><i class="bi bi-filetype-pdf"></i> PDF</a>{% endif %}</span></div>
+<table class="table table-sm mb-0"><thead><tr><th>Línea de servicio</th><th>Descripción</th><th>Unidad</th><th class="text-end">Cantidad</th><th class="text-end">P. unitario</th><th class="text-end">Subtotal</th></tr></thead><tbody>
+{% for l in c.lineas.all %}<tr><td>{{ l.get_linea_servicio_display }}</td><td>{{ l.descripcion }}</td><td>{{ l.unidad }}</td><td class="text-end">{{ l.cantidad|dinero }}</td><td class="text-end">{{ l.precio_unitario|dinero }}</td><td class="text-end">{{ l.subtotal|dinero }}</td></tr>{% endfor %}
+<tr><td colspan="5" class="text-end fw-bold">Total {{ c.moneda }}</td><td class="text-end fw-bold">{{ c.total|dinero }}</td></tr></tbody></table></div>
+{% empty %}<div class="text-muted">Sin cotizaciones.</div>{% endfor %}
+
+{% elif tab == 'hitos' %}
+{% if es_gerente %}<a href="{% url 'hito_nuevo' p.pk %}" class="btn btn-primary mb-3"><i class="bi bi-plus-lg"></i> Nuevo hito</a>{% endif %}
+<div class="card"><table class="table mb-0"><thead><tr><th>Hito</th><th class="text-end">%</th><th class="text-end">Monto (USD)</th><th>Fecha prevista</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for h in hitos %}<tr><td>{{ h.descripcion }}</td><td class="text-end">{{ h.porcentaje|floatformat:0 }} %</td><td class="text-end">{{ h.monto|dinero }}</td><td>{{ h.fecha_prevista|date:"d/m/Y" }}</td>
+<td>{% if h.pagado %}<span class="badge text-bg-success">Pagado {{ h.fecha_pago|date:"d/m/Y" }}</span>{% elif h.vencido %}<span class="badge text-bg-danger">Vencido</span>{% else %}<span class="badge text-bg-warning">Por cobrar</span>{% endif %}</td>
+<td class="text-end">{% if es_gerente %}{% if not h.pagado %}<form method="post" action="{% url 'hito_pagar' h.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Marcar pagado</button></form>{% endif %}
+<a href="{% url 'hito_editar' p.pk h.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted text-center py-3">Sin hitos de pago.</td></tr>{% endfor %}</tbody></table></div>
+
+{% elif tab == 'capas' %}
+<a href="{% url 'capa_cargar' %}?proyecto={{ p.pk }}" class="btn btn-primary mb-3"><i class="bi bi-upload"></i> Cargar capa</a>
+<div class="card"><table class="table mb-0"><thead><tr><th>Capa</th><th>Tipo</th><th class="text-end">Objetos</th><th>Estado</th><th>Cargada</th><th></th></tr></thead><tbody>
+{% for c in capas %}<tr><td><a href="{% url 'capa' c.pk %}" class="fw-semibold text-decoration-none">{{ c.nombre }}</a></td><td>{{ c.get_tipo_display }}</td><td class="text-end">{{ c.cantidad|miles }}</td>
+<td><span class="badge text-bg-{{ c.estado|color }}">{{ c.get_estado_display }}</span></td><td>{{ c.fecha_carga|date:"d/m/Y" }}</td>
+<td class="text-end"><a href="{% url 'visor' c.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-map"></i> Visor</a></td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted text-center py-3">Sin capas cargadas.</td></tr>{% endfor %}</tbody></table></div>
+
+{% elif tab == 'entregables' %}
+<a href="{% url 'entregable_nuevo' p.pk %}" class="btn btn-primary mb-3"><i class="bi bi-upload"></i> Nuevo entregable</a>
+<div class="card"><table class="table mb-0"><thead><tr><th>Entregable</th><th>Versión</th><th>Archivo</th><th>Publicación</th><th class="text-center">Descargas</th><th></th></tr></thead><tbody>
+{% for e in entregables %}<tr><td>{{ e.nombre }}</td><td>v{{ e.version }}</td><td class="small">{{ e.archivo.name|cut:"entregables/" }}</td>
+<td>{% if e.publicado %}<span class="badge text-bg-success">Publicado {{ e.fecha_publicacion|date:"d/m/Y" }}</span>{% else %}<span class="badge text-bg-secondary">No publicado</span>{% endif %}</td>
+<td class="text-center">{{ e.descargas }}</td>
+<td class="text-end">{% if not e.publicado %}<form method="post" action="{% url 'entregable_publicar' e.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-outline-success">Publicar al cliente</button></form>{% endif %}
+<a href="{% url 'entregable_descargar' e.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-download"></i></a></td></tr>
+{% empty %}<tr><td colspan="6" class="text-muted text-center py-3">Sin entregables.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

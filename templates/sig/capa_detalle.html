@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}{{ capa.nombre }}{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'capas' %}">Capas</a> / <a href="{% url 'proyecto' capa.proyecto_id %}?tab=capas">{{ capa.proyecto }}</a></div>{% endblock %}
+{% block encabezado %}{{ capa.nombre }} <span class="badge text-bg-{{ capa.estado|color }} fs-6 align-middle">{{ capa.get_estado_display }}</span>{% endblock %}
+{% block acciones %}<a href="{% url 'visor' capa.pk %}" class="btn btn-outline-primary"><i class="bi bi-map"></i> Visor</a>
+<a href="{% url 'capa_exportar' capa.pk %}" class="btn btn-outline-primary"><i class="bi bi-download"></i> GeoPackage</a>
+<a href="{% url 'validar' %}?capa={{ capa.pk }}" class="btn btn-primary"><i class="bi bi-check2-square"></i> Validar</a>{% endblock %}
+{% block contenido %}
+<div class="row g-3">
+<div class="col-lg-4">
+  <div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0 small">
+      <dt class="col-6">Tipo</dt><dd class="col-6">{{ capa.get_tipo_display }}</dd>
+      <dt class="col-6">Objetos</dt><dd class="col-6">{{ cantidad|miles }}</dd>
+      <dt class="col-6">SRID de origen</dt><dd class="col-6">{% if capa.srid_origen %}EPSG:{{ capa.srid_origen }}{% else %}—{% endif %}</dd>
+      <dt class="col-6">SRID almacenado</dt><dd class="col-6">EPSG:4326</dd>
+      <dt class="col-6">Archivo</dt><dd class="col-6 text-break">{{ capa.archivo_origen }}</dd>
+      <dt class="col-6">Cargada</dt><dd class="col-6">{{ capa.fecha_carga|date:"d/m/Y H:i" }}<br>{{ capa.cargada_por.get_full_name }}</dd>
+    </dl>
+    <hr>
+    <div class="d-flex gap-2">
+      {% if capa.estado == 'CARGADA' %}<form method="post" action="{% url 'capa_estado' capa.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="VALIDADA"><button class="btn btn-sm btn-outline-success"><i class="bi bi-patch-check"></i> Marcar como validada</button></form>{% endif %}
+      {% if capa.estado == 'VALIDADA' and es_gerente %}<form method="post" action="{% url 'capa_estado' capa.pk %}">{% csrf_token %}<input type="hidden" name="estado" value="APROBADA"><button class="btn btn-sm btn-success"><i class="bi bi-award"></i> Aprobar</button></form>{% endif %}
+    </div>
+  </div></div>
+  <div class="card"><div class="card-header">Parámetros de validación</div><div class="card-body">
+  <form method="post">{% csrf_token %}{% for f in form %}<div class="mb-2"><label class="form-label small mb-1">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+  <button class="btn btn-sm btn-outline-primary">Guardar parámetros</button></form></div></div>
+</div>
+<div class="col-lg-8"><div class="card"><div class="card-header">Historial de validaciones</div>
+<table class="table mb-0"><thead><tr><th>#</th><th>Fecha</th><th>Reglas</th><th class="text-end">Errores</th><th class="text-end">Pendientes</th><th class="text-end">Tiempo</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for e in ejecuciones %}<tr><td>{{ e.id }}</td><td class="small">{{ e.inicio|date:"d/m/Y H:i" }}<br>{{ e.usuario.get_full_name }}</td><td class="small">{{ e.reglas }}</td>
+<td class="text-end fw-semibold">{{ e.total_errores|miles }}</td><td class="text-end">{{ e.pendientes|miles }}</td><td class="text-end">{{ e.segundos }} s</td>
+<td><span class="badge text-bg-{{ e.estado|color }}">{{ e.get_estado_display }}</span></td>
+<td class="text-nowrap"><a href="{% url 'ejecucion' e.pk %}" class="btn btn-sm btn-outline-primary">Errores</a> <a href="{% url 'reporte_calidad' e.pk %}" class="btn btn-sm btn-outline-secondary">Reporte</a></td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">Aún no se validó esta capa.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+{% endblock %}

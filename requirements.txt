@@ -1,0 +1,13 @@
+# Versiones exactas con las que se probó SIGECEN 1.0 (10 pruebas automatizadas aprobadas)
+Django==5.1.15
+psycopg2-binary==2.9.13
+reportlab==5.0.1
+openpyxl==3.1.5
+gunicorn==26.2.0
+whitenoise==6.12.0
+# dependencias indirectas
+asgiref==3.13.0
+sqlparse==0.6.1
+et_xmlfile==2.0.0
+pillow==12.3.0
+charset-normalizer==3.5.1

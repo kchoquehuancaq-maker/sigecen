@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Validación #{{ ej.id }}{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'capas' %}">Capas</a> / <a href="{% url 'capa' ej.capa_id %}">{{ ej.capa.nombre }}</a></div>{% endblock %}
+{% block encabezado %}Resultado de la validación #{{ ej.id }}{% endblock %}
+{% block acciones %}<a href="{% url 'visor' ej.capa_id %}?ejecucion={{ ej.id }}" class="btn btn-primary"><i class="bi bi-map"></i> Ver en el mapa</a>
+<a href="{% url 'reporte_calidad' ej.id %}" class="btn btn-outline-primary"><i class="bi bi-clipboard-data"></i> Reporte de calidad</a>{% endblock %}
+{% block contenido %}
+<div class="row g-3 mb-3">
+<div class="col-md-3"><div class="card kpi"><div class="etiqueta">Objetos validados</div><div class="valor">{{ ej.capa.cantidad|miles }}</div></div></div>
+<div class="col-md-3"><div class="card kpi"><div class="etiqueta">Errores detectados</div><div class="valor">{{ ej.total_errores|miles }}</div></div></div>
+<div class="col-md-3"><div class="card kpi"><div class="etiqueta">Pendientes de revisión</div><div class="valor text-danger">{{ ej.pendientes|miles }}</div></div></div>
+<div class="col-md-3"><div class="card kpi"><div class="etiqueta">Tiempo de ejecución</div><div class="valor">{{ ej.segundos }} s</div></div></div>
+</div>
+{% if ej.estado == 'FALLIDA' %}<div class="alert alert-danger">La ejecución falló: {{ ej.detalle }}</div>{% endif %}
+<div class="card mb-3"><div class="card-header">Resumen por regla</div>
+<table class="table table-sm mb-0"><thead><tr><th>Regla</th><th>Nombre</th><th class="text-end">Detectados</th><th class="text-end">Pendientes</th><th class="text-end">Corregidos</th><th class="text-end">Excepciones</th><th class="text-end">Tiempo (s)</th></tr></thead><tbody>
+{% for f in filas %}<tr><td><a href="?regla={{ f.codigo }}">{{ f.codigo }}</a></td><td>{{ f.nombre }}</td><td class="text-end fw-semibold">{{ f.total|miles }}</td><td class="text-end">{{ f.PENDIENTE }}</td><td class="text-end">{{ f.CORREGIDO }}</td><td class="text-end">{{ f.EXCEPCION }}</td><td class="text-end">{{ f.segundos }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><div class="card-header d-flex justify-content-between align-items-center"><span>Errores {% if regla %}· {{ regla }}{% endif %}</span>
+<form class="d-flex gap-2" method="get"><select name="regla" class="form-select form-select-sm"><option value="">Todas las reglas</option>{% for f in filas %}<option value="{{ f.codigo }}" {% if regla == f.codigo %}selected{% endif %}>{{ f.codigo }}</option>{% endfor %}</select>
+<select name="estado" class="form-select form-select-sm"><option value="">Todos los estados</option>{% for v,l in estados %}<option value="{{ v }}" {% if estado == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary">Filtrar</button></form></div>
+<table class="table table-sm mb-0"><thead><tr><th>ID</th><th>Regla</th><th>Área</th><th>Descripción</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for e in pagina %}<tr><td>{{ e.id }}</td><td>{{ e.regla_id }}</td><td>{{ e.area|default:"—" }}</td><td class="small">{{ e.descripcion }}{% if e.observacion %}<div class="text-muted fst-italic">{{ e.observacion }}</div>{% endif %}</td>
+<td><span class="badge text-bg-{{ e.estado|color }}">{{ e.get_estado_display }}</span></td>
+<td class="text-nowrap text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'visor' ej.capa_id %}?ejecucion={{ ej.id }}&error={{ e.id }}"><i class="bi bi-crosshair"></i></a>
+<a class="btn btn-sm btn-outline-secondary" href="{% url 'error_revisar' e.id %}?volver={{ request.get_full_path|urlencode }}">Revisar</a></td></tr>
+{% empty %}<tr><td colspan="6" class="text-center text-muted py-3">Sin errores para este filtro.</td></tr>{% endfor %}</tbody></table></div>
+{% include "paginacion.html" %}
+{% endblock %}

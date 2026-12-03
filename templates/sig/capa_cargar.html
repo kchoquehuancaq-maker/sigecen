@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Cargar capa{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'capas' %}">Capas</a></div>{% endblock %}
+{% block encabezado %}Cargar capa geográfica{% endblock %}
+{% block contenido %}
+<div class="row g-3"><div class="col-lg-8">
+<div class="card"><div class="card-body">
+<form method="post" enctype="multipart/form-data" novalidate id="form-carga">{% csrf_token %}
+<div class="row g-3">
+{% for f in form %}<div class="{% if f.name == 'archivo' or f.name == 'nombre' %}col-12{% else %}col-md-6{% endif %}">
+<label class="form-label" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} *{% endif %}</label>{{ f }}
+{% for e in f.errors %}<div class="alert alert-danger py-2 mt-2 small mb-0"><i class="bi bi-exclamation-triangle"></i> {{ e }}</div>{% endfor %}
+{% if f.help_text %}<div class="form-text">{{ f.help_text }}</div>{% endif %}</div>{% endfor %}
+</div>
+<button class="btn btn-primary mt-4" id="btn-cargar"><i class="bi bi-upload"></i> Cargar y reproyectar</button>
+</form></div></div></div>
+<div class="col-lg-4"><div class="card"><div class="card-header">¿Qué hace el sistema?</div><div class="card-body small">
+<ol class="ps-3 mb-0"><li>Verifica el formato y que la capa tenga sistema de referencia (SRID).</li>
+<li>Comprueba que existan los campos indicados.</li><li>Reproyecta las geometrías a WGS 84 (EPSG:4326) y las guarda en PostGIS, sin corregirlas, para que la validación detecte los errores originales.</li>
+<li>Registra la carga en la bitácora.</li></ol></div></div></div></div>
+{% endblock %}
+{% block scripts %}<script>document.getElementById('form-carga').addEventListener('submit',()=>{const b=document.getElementById('btn-cargar');b.disabled=true;b.innerHTML='<span class="spinner-border spinner-border-sm"></span> Cargando…';});</script>{% endblock %}

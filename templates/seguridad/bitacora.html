@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Bitácora{% endblock %}{% block encabezado %}Bitácora del sistema{% endblock %}
+{% block contenido %}
+<form class="mb-3 d-flex gap-2" method="get"><input name="accion" value="{{ accion }}" class="form-control w-auto" placeholder="Filtrar por acción"><button class="btn btn-outline-primary">Filtrar</button></form>
+<div class="card"><table class="table table-sm mb-0">
+<thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead><tbody>
+{% for b in pagina %}<tr><td class="text-nowrap">{{ b.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ b.usuario|default:"—" }}</td><td>{{ b.accion }}</td><td class="small">{{ b.detalle|truncatechars:120 }}</td><td>{{ b.ip|default:"" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% include "paginacion.html" %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Capas{% endblock %}{% block encabezado %}Capas geográficas{% endblock %}
+{% block acciones %}<a href="{% url 'capa_cargar' %}" class="btn btn-primary"><i class="bi bi-upload"></i> Cargar capa</a>{% endblock %}
+{% block contenido %}
+<div class="card"><table class="table mb-0">
+<thead><tr><th>Capa</th><th>Proyecto</th><th>Tipo</th><th class="text-end">Objetos</th><th>SRID origen</th><th class="text-center">Validaciones</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for c in capas %}<tr><td><a class="fw-semibold text-decoration-none" href="{% url 'capa' c.pk %}">{{ c.nombre }}</a><div class="small text-muted">{{ c.archivo_origen }}</div></td>
+<td>{{ c.proyecto }}</td><td>{{ c.get_tipo_display|truncatewords:2 }}</td><td class="text-end">{{ c.cantidad|miles }}</td><td>{% if c.srid_origen %}EPSG:{{ c.srid_origen }}{% endif %}</td>
+<td class="text-center">{{ c.n_ejec }}</td><td><span class="badge text-bg-{{ c.estado|color }}">{{ c.get_estado_display }}</span></td>
+<td class="text-end text-nowrap"><a href="{% url 'visor' c.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-map"></i> Visor</a>
+<a href="{% url 'validar' %}?capa={{ c.pk }}" class="btn btn-sm btn-primary"><i class="bi bi-check2-square"></i> Validar</a></td></tr>
+{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No hay capas cargadas.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

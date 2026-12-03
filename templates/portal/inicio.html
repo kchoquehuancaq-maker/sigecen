@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Mis proyectos{% endblock %}{% block encabezado %}Bienvenido{% if cliente %} · {{ cliente }}{% endif %}{% endblock %}
+{% block contenido %}
+{% if not cliente %}<div class="alert alert-warning">Su usuario no está vinculado a ninguna institución. Contacte a GeoCenso Consultora.</div>{% endif %}
+<div class="row g-3">
+{% for p in proyectos %}<div class="col-lg-6"><div class="card h-100"><div class="card-body">
+<div class="d-flex justify-content-between"><h5 class="text-primary">{{ p.nombre }}</h5><span class="badge text-bg-{{ p.estado|color }} align-self-start">{{ p.get_estado_display }}</span></div>
+<div class="small text-muted mb-2">{{ p.pais }} · {{ p.fecha_inicio|date:"d/m/Y" }} – {{ p.fecha_fin|date:"d/m/Y" }}</div>
+{% with a=p.avance %}<div class="d-flex align-items-center gap-2 mb-3"><div class="progress flex-grow-1" style="height:.9rem"><div class="progress-bar" style="width:{{ a }}%"></div></div><b>{{ a }} %</b></div>{% endwith %}
+<a href="{% url 'portal_proyecto' p.pk %}" class="btn btn-primary btn-sm">Ver detalle y descargas</a></div></div></div>
+{% empty %}{% if cliente %}<div class="col-12"><div class="alert alert-info">No tiene proyectos activos en este momento.</div></div>{% endif %}{% endfor %}
+</div>
+{% endblock %}

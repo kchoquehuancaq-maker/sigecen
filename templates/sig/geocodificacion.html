@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Geocodificación{% endblock %}{% block encabezado %}Geocodificación de viviendas{% endblock %}
+{% block contenido %}
+<div class="row g-3"><div class="col-lg-5"><div class="card"><div class="card-body">
+<p class="small text-muted">Asigna cada vivienda (punto) al área de empadronamiento que la contiene y compara el conteo con el número de viviendas declarado por área.</p>
+<form method="post" id="f">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+{% for f in form %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+<button class="btn btn-primary" id="b"><i class="bi bi-geo-alt"></i> Geocodificar</button></form></div></div></div>
+{% if r %}<div class="col-lg-7"><div class="card"><div class="card-header">Resultado</div><div class="card-body">
+<div class="row g-3 text-center">
+<div class="col-4"><div class="kpi"><div class="valor">{{ r.total|miles }}</div><div class="etiqueta">viviendas</div></div></div>
+<div class="col-4"><div class="kpi"><div class="valor text-success">{{ r.asignadas|miles }}</div><div class="etiqueta">asignadas</div></div></div>
+<div class="col-4"><div class="kpi"><div class="valor {% if r.sin_area %}text-danger{% endif %}">{{ r.sin_area|miles }}</div><div class="etiqueta">sin área</div></div></div></div>
+<hr><p class="mb-1">Tiempo de proceso: <b>{{ r.segundos }} s</b></p>
+<p class="mb-1">Áreas con viviendas declaradas: <b>{{ r.areas_con_conteo|miles }}</b> · conteo coincidente: <b>{{ r.areas_coinciden|miles }}</b></p>
+<a href="{% url 'validar' %}?capa={{ r.capa_viviendas.pk }}" class="btn btn-sm btn-outline-primary mt-2">Validar viviendas sin área (RV-07)</a>
+</div></div></div>{% endif %}</div>
+{% endblock %}
+{% block scripts %}<script>document.getElementById('f').addEventListener('submit',()=>{const b=document.getElementById('b');b.disabled=true;b.innerHTML='<span class="spinner-border spinner-border-sm"></span> Procesando…';});</script>{% endblock %}

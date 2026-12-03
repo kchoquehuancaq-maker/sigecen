@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Proyectos{% endblock %}{% block encabezado %}Proyectos{% endblock %}
+{% block acciones %}{% if es_gerente %}<a href="{% url 'proyecto_nuevo' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo proyecto</a>{% endif %}{% endblock %}
+{% block contenido %}
+<div class="mb-3 d-flex gap-2 flex-wrap">
+<a href="?" class="btn btn-sm {% if not estado %}btn-primary{% else %}btn-outline-primary{% endif %}">Todos</a>
+{% for v,l in estados %}<a href="?estado={{ v }}" class="btn btn-sm {% if estado == v %}btn-primary{% else %}btn-outline-primary{% endif %}">{{ l }}</a>{% endfor %}
+</div>
+<div class="card"><table class="table mb-0">
+<thead><tr><th>Proyecto</th><th>Cliente</th><th>País</th><th>Responsable</th><th>Periodo</th><th>Estado</th><th style="width:170px">Avance</th></tr></thead><tbody>
+{% for p in proyectos %}<tr>
+<td><a href="{% url 'proyecto' p.pk %}" class="fw-semibold text-decoration-none">{{ p.nombre }}</a></td><td>{{ p.cliente }}</td><td>{{ p.pais }}</td>
+<td>{{ p.responsable.get_full_name|default:p.responsable }}</td><td class="text-nowrap small">{{ p.fecha_inicio|date:"d/m/Y" }} – {{ p.fecha_fin|date:"d/m/Y" }}</td>
+<td><span class="badge text-bg-{{ p.estado|color }}">{{ p.get_estado_display }}</span></td>
+<td>{% with a=p.avance %}<div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1"><div class="progress-bar" style="width: {{ a }}%"></div></div><small>{{ a }} %</small></div>{% endwith %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted text-center py-4">No hay proyectos.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}{% load static sigecen %}
+{% block titulo %}Visor · {{ capa.nombre }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'capas' %}">Capas</a> / <a href="{% url 'capa' capa.pk %}">{{ capa.nombre }}</a></div>{% endblock %}
+{% block encabezado %}Visor de mapas · {{ capa.nombre }}{% endblock %}
+{% block acciones %}{% if ej %}<span class="text-muted small me-2">Validación #{{ ej.id }} · {{ ej.inicio|date:"d/m/Y H:i" }}</span>
+<a href="{% url 'ejecucion' ej.id %}" class="btn btn-sm btn-outline-primary">Lista de errores</a>{% endif %}{% endblock %}
+{% block contenido %}
+<div class="row g-3">
+  <div class="col-lg-9"><div id="mapa"></div></div>
+  <div class="col-lg-3">
+    <div class="card"><div class="card-header d-flex justify-content-between"><span>Errores</span><span class="badge text-bg-danger" id="n-err">0</span></div>
+      <div class="p-2 border-bottom"><select id="filtro" class="form-select form-select-sm"><option value="">Todas las reglas</option></select></div>
+      <div class="panel-errores list-group list-group-flush" id="lista">{% if not ej %}<div class="p-3 small text-muted">Esta capa aún no tiene validaciones.</div>{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+const COLORES = {"RV-01":"#C0392B","RV-02":"#8E44AD","RV-03":"#E67E22","RV-04":"#D35400","RV-05":"#16A085","RV-06":"#C2185B","RV-07":"#2C3E50","RV-08":"#F1C40F"};
+const mapa = L.map('mapa', {preferCanvas: true});
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '© OpenStreetMap'}).addTo(mapa);
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom: 19, attribution: 'Esri World Imagery'});
+mapa.setView([0, 0], 2);
+const capas = {}, superpuestas = {};
+const esViviendas = "{{ capa.tipo }}" === "VIVIENDAS";
+
+function popupArea(p){return `<b>${p.codigo ?? 'sin código'}</b>${p.viviendas!=null?'<br>Viviendas: '+p.viviendas:''}${p.admin?'<br>Adm.: '+p.admin:''}`;}
+
+async function cargarAreas(){
+  if (esViviendas) return;
+  const r = await fetch("{% url 'api_areas' capa.pk %}"); const gj = await r.json();
+  capas.areas = L.geoJSON(gj, {style: {color: '#1F4E79', weight: 1, fillColor: '#5B8DB8', fillOpacity: .18},
+    onEachFeature: (f, l) => l.bindPopup(popupArea(f.properties))}).addTo(mapa);
+  superpuestas["Áreas · {{ capa.nombre|escapejs }}"] = capas.areas;
+  if (gj.features.length) mapa.fitBounds(capas.areas.getBounds());
+}
+{% if ej %}
+let errores, items = {};
+async function cargarErrores(){
+  const r = await fetch("{% url 'api_errores' ej.id %}"); const gj = await r.json();
+  document.getElementById('n-err').textContent = gj.features.length;
+  errores = L.geoJSON(gj, {
+    pointToLayer: (f, ll) => L.circleMarker(ll, {radius: 7, color: '#fff', weight: 1.5, fillColor: COLORES[f.properties.regla], fillOpacity: .95}),
+    style: f => ({color: COLORES[f.properties.regla], weight: 2.5, fillOpacity: f.properties.regla === 'RV-03' ? .3 : .55, fillColor: COLORES[f.properties.regla]}),
+    onEachFeature: (f, l) => { l.bindPopup(`<b>${f.properties.regla}</b> · error ${f.properties.id}<br>${f.properties.descripcion}<br><span class="badge text-bg-secondary">${f.properties.estado}</span><br><a href="/sig/errores/${f.properties.id}/">Revisar</a>`); items[f.properties.id] = l; }
+  }).addTo(mapa);
+  superpuestas["Errores de validación"] = errores;
+  const lista = document.getElementById('lista'), filtro = document.getElementById('filtro');
+  const reglas = [...new Set(gj.features.map(f => f.properties.regla))].sort();
+  reglas.forEach(r => filtro.insertAdjacentHTML('beforeend', `<option>${r}</option>`));
+  function pintar(){
+    lista.innerHTML = '';
+    gj.features.filter(f => !filtro.value || f.properties.regla === filtro.value).slice(0, 400).forEach(f => {
+      const p = f.properties;
+      lista.insertAdjacentHTML('beforeend', `<div class="list-group-item item" data-id="${p.id}"><span class="badge" style="background:${COLORES[p.regla]}">${p.regla}</span> <small class="text-muted">#${p.id}</small><br>${p.descripcion}</div>`);
+    });
+  }
+  filtro.onchange = pintar; pintar();
+  lista.onclick = e => { const it = e.target.closest('.item'); if (it) enfocar(it.dataset.id); };
+  const leyenda = L.control({position: 'bottomleft'});
+  leyenda.onAdd = () => { const d = L.DomUtil.create('div', 'leyenda'); d.innerHTML = reglas.map(r => `<span style="background:${COLORES[r]}"></span>${r}`).join('&nbsp; '); return d; };
+  leyenda.addTo(mapa);
+}
+function enfocar(id){
+  const l = items[id]; if (!l) return;
+  document.querySelectorAll('.item').forEach(x => x.classList.toggle('sel', x.dataset.id == id));
+  if (l.getBounds) mapa.fitBounds(l.getBounds(), {maxZoom: 18, padding: [80, 80]}); else mapa.setView(l.getLatLng(), 17);
+  l.openPopup();
+}
+{% endif %}
+(async () => {
+  await cargarAreas();
+  {% if ej %}await cargarErrores();
+  if (esViviendas && errores.getLayers().length) mapa.fitBounds(errores.getBounds());
+  {% if foco %}enfocar("{{ foco|escapejs }}");{% endif %}{% endif %}
+  L.control.layers({"OpenStreetMap": osm, "Imagen satelital": sat}, superpuestas, {collapsed: false}).addTo(mapa);
+  L.control.scale({imperial: false}).addTo(mapa);
+})();
+</script>
+{% endblock %}

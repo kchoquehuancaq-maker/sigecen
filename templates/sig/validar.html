@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Validación{% endblock %}{% block encabezado %}Ejecutar validación automática{% endblock %}
+{% block contenido %}
+<form method="post" id="form-val">{% csrf_token %}
+<div class="card mb-3"><div class="card-body">
+<label class="form-label fw-semibold">Capa a validar</label>{{ form.capa }}{% for e in form.capa.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+</div></div>
+<div class="card"><div class="card-header d-flex justify-content-between"><span>Reglas de calidad</span><span class="small text-muted">Las reglas que no correspondan al tipo de capa se omiten automáticamente</span></div><div class="card-body">
+<div class="row g-2">
+{% for r in reglas %}<div class="col-md-6"><label class="regla-check d-flex gap-2 w-100">
+<input class="form-check-input mt-1" type="checkbox" name="reglas" value="{{ r.codigo }}" {% if r.activa %}checked{% else %}disabled{% endif %}>
+<span><b>{{ r.codigo }}</b> · {{ r.nombre }} <span class="badge text-bg-light">{% if r.aplica_a == 'VIVIENDAS' %}viviendas{% else %}áreas{% endif %}</span><br><small class="text-muted">{{ r.descripcion }}{% if r.parametros %} · {{ r.parametros }}{% endif %}</small></span></label></div>{% endfor %}
+</div>{% for e in form.reglas.errors %}<div class="text-danger small mt-2">{{ e }}</div>{% endfor %}
+</div></div>
+<button class="btn btn-primary btn-lg mt-3" id="btn"><i class="bi bi-play-fill"></i> Ejecutar validación</button>
+</form>
+{% endblock %}
+{% block scripts %}<script>document.getElementById('form-val').addEventListener('submit',()=>{const b=document.getElementById('btn');b.disabled=true;b.innerHTML='<span class="spinner-border spinner-border-sm"></span> Validando… esto puede tardar unos segundos';});</script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Reportes de calidad{% endblock %}{% block encabezado %}Reportes de calidad cartográfica{% endblock %}
+{% block contenido %}
+<div class="card"><table class="table mb-0"><thead><tr><th>#</th><th>Capa</th><th>Proyecto</th><th>Fecha</th><th class="text-end">Errores</th><th>Estado de la capa</th><th>Descargar</th></tr></thead><tbody>
+{% for e in ejecuciones %}<tr><td>{{ e.id }}</td><td><a href="{% url 'reporte_calidad' e.pk %}">{{ e.capa.nombre }}</a></td><td class="small">{{ e.capa.proyecto }}</td><td class="small">{{ e.inicio|date:"d/m/Y H:i" }}</td>
+<td class="text-end">{{ e.total_errores|miles }}</td><td><span class="badge text-bg-{{ e.capa.estado|color }}">{{ e.capa.get_estado_display }}</span></td>
+<td class="text-nowrap"><a href="{% url 'reporte_calidad' e.pk %}?formato=pdf" target="_blank" class="btn btn-sm btn-outline-danger"><i class="bi bi-filetype-pdf"></i> PDF</a>
+<a href="{% url 'reporte_calidad' e.pk %}?formato=xlsx" class="btn btn-sm btn-outline-success"><i class="bi bi-filetype-xlsx"></i> Excel</a></td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted text-center py-3">Sin validaciones.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

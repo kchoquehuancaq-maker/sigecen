@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Reporte financiero{% endblock %}{% block encabezado %}Reporte financiero · hitos de pago{% endblock %}
+{% block acciones %}<a href="?formato=xlsx" class="btn btn-outline-success"><i class="bi bi-filetype-xlsx"></i> Excel</a>{% endblock %}
+{% block contenido %}
+<div class="row g-3 mb-3"><div class="col-md-4"><div class="card kpi"><div class="etiqueta">Cobrado (USD)</div><div class="valor text-success">{{ tot.cobrado|default:0|dinero }}</div></div></div>
+<div class="col-md-4"><div class="card kpi"><div class="etiqueta">Por cobrar (USD)</div><div class="valor">{{ tot.pendiente|default:0|dinero }}</div></div></div></div>
+<div class="card"><table class="table mb-0"><thead><tr><th>Proyecto</th><th>Cliente</th><th>Hito</th><th class="text-end">%</th><th class="text-end">Monto</th><th>Fecha prevista</th><th>Estado</th></tr></thead><tbody>
+{% for h in hitos %}<tr><td>{{ h.proyecto }}</td><td class="small">{{ h.proyecto.cliente }}</td><td>{{ h.descripcion }}</td><td class="text-end">{{ h.porcentaje|floatformat:0 }}</td><td class="text-end">{{ h.monto|dinero }}</td><td>{{ h.fecha_prevista|date:"d/m/Y" }}</td>
+<td>{% if h.pagado %}<span class="badge text-bg-success">Pagado</span>{% elif h.vencido %}<span class="badge text-bg-danger">Vencido</span>{% else %}<span class="badge text-bg-warning">Por cobrar</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

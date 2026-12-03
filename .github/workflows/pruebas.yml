@@ -1,0 +1,36 @@
+# Ejecuta las 10 pruebas automatizadas de SIGECEN en cada envío a GitHub
+name: Pruebas SIGECEN
+on: [push, pull_request]
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: sigecen
+          POSTGRES_USER: sigecen
+          POSTGRES_PASSWORD: sigecen
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sigecen" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      POSTGRES_DB: sigecen
+      POSTGRES_USER: sigecen
+      POSTGRES_PASSWORD: sigecen
+      POSTGRES_HOST: localhost
+      SECRET_KEY: clave-solo-para-pruebas
+      DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar GDAL y GEOS
+        run: sudo apt-get update && sudo apt-get install -y gdal-bin libgdal-dev libgeos-dev postgresql-client
+      - name: Instalar dependencias de Python
+        run: pip install -r requirements.txt
+      - name: Verificar configuración
+        run: python manage.py check
+      - name: Ejecutar pruebas
+        run: python manage.py test -v 2

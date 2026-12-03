@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}{% block encabezado %}Clientes{% endblock %}
+{% block acciones %}<a href="{% url 'cliente_nuevo' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo cliente</a>{% endblock %}
+{% block contenido %}
+<form class="mb-3 d-flex gap-2"><input name="q" value="{{ q }}" class="form-control w-auto" placeholder="Buscar por nombre o país"><button class="btn btn-outline-primary">Buscar</button></form>
+<div class="card"><table class="table mb-0">
+<thead><tr><th>Razón social</th><th>Tipo</th><th>País</th><th>Contacto</th><th>Correo</th><th class="text-center">Proyectos</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for c in clientes %}<tr><td class="fw-semibold">{{ c.razon_social }}</td><td>{{ c.get_tipo_display }}</td><td>{{ c.pais }}</td><td>{{ c.contacto }}</td><td>{{ c.correo }}</td>
+<td class="text-center">{{ c.n_proyectos }}</td><td>{% if c.activo %}<span class="badge text-bg-success">Activo</span>{% else %}<span class="badge text-bg-secondary">Inactivo</span>{% endif %}</td>
+<td><a href="{% url 'cliente_editar' c.pk %}" class="btn btn-sm btn-outline-primary">Editar</a></td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted text-center py-4">No hay clientes registrados.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% load static sigecen %}<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}SIGECEN{% endblock %} · SIGECEN</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle cx=%278%27 cy=%278%27 r=%277%27 fill=%27%231F4E79%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/sigecen.css' %}">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="d-flex">
+  <nav class="sidebar d-flex flex-column flex-shrink-0">
+    <a href="{% url 'inicio' %}" class="marca"><i class="bi bi-globe-americas"></i> SIGECEN</a>
+    <div class="sub">GeoCenso Consultora</div>
+    {% with n=request.resolver_match.url_name %}
+    <ul class="nav flex-column mt-2">
+      {% if es_cliente %}
+        <li class="titulo">Portal del cliente</li>
+        <li><a class="nav-link {% if 'portal' in n %}activo{% endif %}" href="{% url 'portal' %}"><i class="bi bi-house"></i> Mis proyectos</a></li>
+      {% else %}
+        <li><a class="nav-link {% if n == 'panel' %}activo{% endif %}" href="{% url 'panel' %}"><i class="bi bi-speedometer2"></i> Panel de control</a></li>
+        <li class="titulo">Administración</li>
+        {% if es_gerente %}<li><a class="nav-link {% if 'cliente' in n %}activo{% endif %}" href="{% url 'clientes' %}"><i class="bi bi-building"></i> Clientes</a></li>{% endif %}
+        <li><a class="nav-link {% if 'proyecto' in n or 'cotizacion' in n or 'hito' in n or 'entregable' in n %}activo{% endif %}" href="{% url 'proyectos' %}"><i class="bi bi-kanban"></i> Proyectos</a></li>
+        <li class="titulo">Módulo SIG</li>
+        <li><a class="nav-link {% if n == 'capas' or n == 'capa' or n == 'capa_cargar' %}activo{% endif %}" href="{% url 'capas' %}"><i class="bi bi-layers"></i> Capas</a></li>
+        <li><a class="nav-link {% if n == 'validar' or n == 'ejecucion' or n == 'error_revisar' %}activo{% endif %}" href="{% url 'validar' %}"><i class="bi bi-check2-square"></i> Validación</a></li>
+        <li><a class="nav-link {% if n == 'geocodificacion' %}activo{% endif %}" href="{% url 'geocodificacion' %}"><i class="bi bi-geo-alt"></i> Geocodificación</a></li>
+        <li class="titulo">Reportes</li>
+        <li><a class="nav-link {% if n == 'reportes' or n == 'reporte_calidad' %}activo{% endif %}" href="{% url 'reportes' %}"><i class="bi bi-clipboard-data"></i> Calidad</a></li>
+        {% if es_gerente %}<li><a class="nav-link {% if n == 'reporte_financiero' %}activo{% endif %}" href="{% url 'reporte_financiero' %}"><i class="bi bi-cash-coin"></i> Financiero</a></li>{% endif %}
+        {% if es_admin %}
+        <li class="titulo">Configuración</li>
+        <li><a class="nav-link {% if n == 'usuarios' %}activo{% endif %}" href="{% url 'usuarios' %}"><i class="bi bi-people"></i> Usuarios y roles</a></li>
+        <li><a class="nav-link" href="/admin/sig/reglavalidacion/"><i class="bi bi-sliders"></i> Reglas de validación</a></li>
+        <li><a class="nav-link {% if n == 'bitacora' %}activo{% endif %}" href="{% url 'bitacora' %}"><i class="bi bi-journal-text"></i> Bitácora</a></li>
+        {% endif %}
+      {% endif %}
+    </ul>
+    {% endwith %}
+    <div class="mt-auto usuario">
+      <i class="bi bi-person-circle"></i> {{ user.get_full_name|default:user.username }}<br>
+      <small>{{ rol_nombre }}</small><br>
+      <a href="{% url 'logout' %}" class="small"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a>
+    </div>
+  </nav>
+  <main class="contenido flex-grow-1">
+    <div class="encabezado d-flex align-items-center justify-content-between">
+      <div>{% block migas %}{% endblock %}<h1 class="h4 mb-0">{% block encabezado %}{% endblock %}</h1></div>
+      <div>{% block acciones %}{% endblock %}</div>
+    </div>
+    {% for m in messages %}
+      <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block publico %}{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

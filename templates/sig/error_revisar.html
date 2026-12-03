@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Revisar error{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'ejecucion' err.ejecucion_id %}">Validación #{{ err.ejecucion_id }}</a></div>{% endblock %}
+{% block encabezado %}Revisar error {{ err.id }} · {{ err.regla }}{% endblock %}
+{% block contenido %}
+<div class="card" style="max-width:760px"><div class="card-body">
+<p class="mb-1"><b>Capa:</b> {{ err.ejecucion.capa.nombre }} · <b>Área:</b> {{ err.area|default:"—" }}</p>
+<p><b>Descripción:</b> {{ err.descripcion }}</p>
+<a href="{% url 'visor' err.ejecucion.capa_id %}?ejecucion={{ err.ejecucion_id }}&error={{ err.id }}" class="btn btn-sm btn-outline-primary mb-3"><i class="bi bi-crosshair"></i> Ubicar en el mapa</a>
+<form method="post">{% csrf_token %}<input type="hidden" name="volver" value="{{ volver }}">
+<div class="mb-3"><label class="form-label">Estado</label>{{ form.estado }}</div>
+<div class="mb-3"><label class="form-label">Observación / justificación con criterio territorial</label>{{ form.observacion }}{% for e in form.observacion.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+<button class="btn btn-primary">Guardar revisión</button></form>
+</div></div>
+{% endblock %}

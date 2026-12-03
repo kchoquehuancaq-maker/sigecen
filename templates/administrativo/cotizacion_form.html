@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load sigecen %}
+{% block titulo %}Cotización{% endblock %}
+{% block migas %}<div class="migas"><a href="{% url 'proyectos' %}">Proyectos</a> / <a href="{% url 'proyecto' p.pk %}?tab=cotizaciones">{{ p }}</a></div>{% endblock %}
+{% block encabezado %}{% if cot.pk %}Cotización COT-{{ cot.pk|stringformat:"04d" }}{% else %}Nueva cotización{% endif %}{% endblock %}
+{% block contenido %}
+<form method="post" novalidate>{% csrf_token %}
+<div class="card mb-3"><div class="card-body"><div class="row g-3">
+{% for f in form %}<div class="{% if f.name == 'observaciones' %}col-12{% else %}col-md-3{% endif %}"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+</div></div></div>
+<div class="card"><div class="card-header">Líneas de servicio</div>
+{{ lineas.management_form }}{% if lineas.non_form_errors %}<div class="alert alert-danger m-2">{{ lineas.non_form_errors }}</div>{% endif %}
+<table class="table mb-0" id="tabla-lineas"><thead><tr><th style="width:24%">Línea de servicio</th><th>Descripción</th><th style="width:9%">Unidad</th><th style="width:11%">Cantidad</th><th style="width:12%">P. unitario</th><th style="width:11%" class="text-end">Subtotal</th><th>Quitar</th></tr></thead><tbody>
+{% for f in lineas %}<tr>{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+<td>{{ f.linea_servicio }}</td><td>{{ f.descripcion }}</td><td>{{ f.unidad }}</td><td>{{ f.cantidad }}</td><td>{{ f.precio_unitario }}</td><td class="text-end subtotal">0,00</td><td class="text-center">{{ f.DELETE }}</td></tr>
+{% if f.errors %}<tr><td colspan="7" class="text-danger small">{% for k, e in f.errors.items %}{{ e|join:", " }} {% endfor %}</td></tr>{% endif %}{% endfor %}
+<tr><td colspan="5" class="text-end fw-bold">TOTAL</td><td class="text-end fw-bold" id="total">0,00</td><td></td></tr></tbody></table></div>
+<div class="mt-3 d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar cotización</button><a href="{% url 'proyecto' p.pk %}?tab=cotizaciones" class="btn btn-outline-secondary">Cancelar</a></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+function recalcular(){let t=0;document.querySelectorAll('#tabla-lineas tbody tr').forEach(tr=>{const c=tr.querySelector('input[name$="-cantidad"]'),p=tr.querySelector('input[name$="-precio_unitario"]'),s=tr.querySelector('.subtotal');if(c&&p&&s){const v=(parseFloat(c.value)||0)*(parseFloat(p.value)||0);s.textContent=v.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});t+=v;}});document.getElementById('total').textContent=t.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});}
+document.addEventListener('input',recalcular);recalcular();
+</script>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block encabezado %}Acceso denegado{% endblock %}
+{% block contenido %}<div class="alert alert-warning">Su rol no tiene permiso para ver esta sección. <a href="/">Volver al inicio</a></div>{% endblock %}
+{% block publico %}<div class="container py-5"><div class="alert alert-warning">Acceso denegado. <a href="/ingresar/">Ingresar</a></div></div>{% endblock %}
