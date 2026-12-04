@@ -71,17 +71,17 @@ class Command(BaseCommand):
             o["viviendas"] = str(DATOS / "bucarest_viviendas_muestra.gpkg")
         self.stdout.write("Creando clientes y usuarios…")
         vbos, _ = Cliente.objects.update_or_create(razon_social="Vanuatu Bureau of Statistics (VBoS)", defaults=dict(
-            tipo="INE", pais="Vanuatu", contacto="Unidad de Cartografía", correo="cartografia@vbos.example"))
+            tipo="INE", pais="Vanuatu", contacto="Unidad de Cartografía", correo="cartografia@vbos-censo.com"))
         ins, _ = Cliente.objects.update_or_create(razon_social="Institutul Național de Statistică (INS)", defaults=dict(
-            tipo="INE", pais="Rumania", contacto="Departamento de Muestreo", correo="muestreo@ins.example"))
+            tipo="INE", pais="Rumania", contacto="Departamento de Muestreo", correo="muestreo@ins-censo.com"))
         bss, _ = Cliente.objects.update_or_create(razon_social="Barbados Statistical Service", defaults=dict(
-            tipo="INE", pais="Barbados", contacto="Census Mapping Unit", correo="mapping@bss.example"))
+            tipo="INE", pais="Barbados", contacto="Census Mapping Unit", correo="mapping@bss-censo.com"))
 
-        admin = usuario("admin", "Administrador", "SIGECEN", Rol.ADMIN, "admin@geocenso.example", superuser=True)
-        katia = usuario("kchoquehuanca", "Katia", "Choquehuanca Quispe", Rol.GERENTE, "katia@geocenso.example")
-        tecnico = usuario("tecnico", "Técnico", "SIG", Rol.TECNICO, "tecnico@geocenso.example")
-        usuario("vbos", "Usuario", "VBoS", Rol.CLIENTE, "cliente@vbos.example", cliente=vbos)
-        usuario("ins", "Usuario", "INS Rumania", Rol.CLIENTE, "cliente@ins.example", cliente=ins)
+        admin = usuario("admin", "Administrador", "SIGECEN", Rol.ADMIN, "admin@geocenso.com.bo", superuser=True)
+        katia = usuario("kchoquehuanca", "Katia", "Choquehuanca Quispe", Rol.GERENTE, "katia.choquehuanca@geocenso.com.bo")
+        tecnico = usuario("tecnico", "Técnico", "SIG", Rol.TECNICO, "tecnico.sig@geocenso.com.bo")
+        usuario("vbos", "Usuario", "VBoS", Rol.CLIENTE, "usuario@vbos-censo.com", cliente=vbos)
+        usuario("ins", "Usuario", "INS Rumania", Rol.CLIENTE, "usuario@ins-censo.com", cliente=ins)
 
         self.stdout.write("Creando proyectos, cotizaciones e hitos…")
         p_vut, _ = Proyecto.objects.update_or_create(nombre="Vanuatu – EA de la muestra para encuesta de hogares", defaults=dict(
