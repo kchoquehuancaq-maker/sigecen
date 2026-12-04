@@ -63,8 +63,28 @@ DATABASES = {
         "PASSWORD": env("POSTGRES_PASSWORD", "sigecen"),
         "HOST": env("POSTGRES_HOST", "localhost"),
         "PORT": env("POSTGRES_PORT", "5432"),
+        "CONN_MAX_AGE": 60,
+        "OPTIONS": {},
     }
 }
+
+# En internet (Render + Supabase) la conexión se indica con una sola variable:
+# DATABASE_URL=postgresql://usuario:clave@servidor:5432/base   (se exige SSL)
+if env("DATABASE_URL"):
+    from urllib.parse import unquote, urlparse
+    _u = urlparse(env("DATABASE_URL"))
+    DATABASES["default"].update({
+        "NAME": _u.path.lstrip("/") or "postgres", "USER": unquote(_u.username or ""),
+        "PASSWORD": unquote(_u.password or ""), "HOST": _u.hostname, "PORT": str(_u.port or 5432),
+    })
+    DATABASES["default"]["OPTIONS"]["sslmode"] = env("POSTGRES_SSLMODE", "require")
+elif env("POSTGRES_SSLMODE"):
+    DATABASES["default"]["OPTIONS"]["sslmode"] = env("POSTGRES_SSLMODE")
+
+# Detrás del proxy HTTPS de Render
+if env("RENDER") or env("HTTPS_PROXY_SSL") == "1":
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},

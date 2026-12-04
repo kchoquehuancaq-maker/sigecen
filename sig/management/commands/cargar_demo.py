@@ -4,6 +4,8 @@ Uso:
     python manage.py cargar_demo                       # usuarios, clientes, proyectos y capas
     python manage.py cargar_demo --viviendas RUTA.gpkg # además, viviendas de Bucarest (puntos)
     python manage.py cargar_demo --sin-validar         # no ejecuta las validaciones iniciales
+    python manage.py cargar_demo --muestra-viviendas   # muestra de 16 471 viviendas de Bucarest (versión en internet)
+    python manage.py cargar_demo --si-vacia            # solo carga si la base todavía no tiene usuarios
 """
 import uuid
 from datetime import date
@@ -56,8 +58,16 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--viviendas", help="GeoPackage de viviendas de Bucarest (bucarest_puntos.gpkg)")
         parser.add_argument("--sin-validar", action="store_true")
+        parser.add_argument("--muestra-viviendas", action="store_true",
+                            help="Carga datos_demo/bucarest_viviendas_muestra.gpkg (cabe en una base gratuita de 500 MB)")
+        parser.add_argument("--si-vacia", action="store_true", help="No hace nada si ya existen usuarios")
 
     def handle(self, *args, **o):
+        if o["si_vacia"] and User.objects.exists():
+            self.stdout.write("La base ya tiene datos; no se carga la demostración.")
+            return
+        if o["muestra_viviendas"] and not o.get("viviendas"):
+            o["viviendas"] = str(DATOS / "bucarest_viviendas_muestra.gpkg")
         self.stdout.write("Creando clientes y usuarios…")
         vbos, _ = Cliente.objects.update_or_create(razon_social="Vanuatu Bureau of Statistics (VBoS)", defaults=dict(
             tipo="INE", pais="Vanuatu", contacto="Unidad de Cartografía", correo="cartografia@vbos.example"))

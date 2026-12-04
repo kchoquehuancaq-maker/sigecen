@@ -1,0 +1,25 @@
+# Publicación de SIGECEN en Render (plan gratuito) con la base de datos en Supabase.
+# En Render: New > Blueprint > elegir este repositorio. Solo se pide DATABASE_URL.
+services:
+  - type: web
+    name: sigecen
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ingresar/
+    envVars:
+      - key: DATABASE_URL        # cadena «Session pooler» de Supabase (Connect > Session pooler)
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "0"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: CARGAR_DEMO
+        value: "1"

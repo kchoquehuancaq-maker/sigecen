@@ -42,6 +42,16 @@ Abrir <http://localhost:8000>. Usuarios de demostración (contraseña `Sigecen20
 
 > Cambie estas contraseñas antes de publicar el sistema en internet.
 
+## Publicación en internet (gratuita)
+
+El sistema se publica en **Render** (aplicación web) con la base de datos en **Supabase** (PostgreSQL + PostGIS):
+
+1. En Supabase, crear un proyecto y copiar la cadena de conexión **Session pooler** (botón *Connect*).
+2. En Render, *New › Blueprint*, elegir este repositorio y pegar esa cadena en `DATABASE_URL`.
+3. Al terminar el despliegue, el sistema queda en `https://sigecen.onrender.com` (o el nombre que asigne Render) con los datos de demostración cargados.
+
+El archivo `render.yaml` contiene la configuración. El detalle está en el Manual Técnico, capítulo 11.
+
 ## Pruebas
 
 ```bash

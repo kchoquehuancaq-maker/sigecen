@@ -11,4 +11,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
 
 EXPOSE 8000
-CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput -v0 && gunicorn sigecen.wsgi --bind 0.0.0.0:8000 --workers 3 --timeout 600"]
+# PORT y WEB_CONCURRENCY los define el hosting (Render); en la Mac se usan 8000 y 3.
+# Con CARGAR_DEMO=1 se cargan los datos de demostración la primera vez, en segundo plano.
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput -v0 && (if [ \"$CARGAR_DEMO\" = 1 ]; then python manage.py cargar_demo --si-vacia --muestra-viviendas & fi) && gunicorn sigecen.wsgi --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-3} --timeout 600"]

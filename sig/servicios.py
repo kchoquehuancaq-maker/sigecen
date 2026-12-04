@@ -74,7 +74,8 @@ def inspeccionar(ruta):
 
 def _pg_conexion():
     db = settings.DATABASES["default"]
-    return (f"PG:host={db['HOST']} port={db['PORT']} dbname={db['NAME']} user={db['USER']}",
+    ssl = db.get("OPTIONS", {}).get("sslmode")
+    return (f"PG:host={db['HOST']} port={db['PORT']} dbname={db['NAME']} user={db['USER']}" + (f" sslmode={ssl}" if ssl else ""),
             db["PASSWORD"])
 
 
