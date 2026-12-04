@@ -2,6 +2,8 @@
 
 ![Pruebas](../../actions/workflows/pruebas.yml/badge.svg)
 
+**Sistema en línea:** <https://sigecen.onrender.com>  (el primer acceso puede tardar alrededor de un minuto)
+
 Plataforma web de **GeoCenso Consultora** que integra la gestión administrativa de los proyectos de consultoría con el control de calidad automático de la cartografía censal.
 
 Proyecto de grado – Modalidad Buró · Carrera de Sistemas Informáticos · Instituto Técnico «CEC S.R.L.» · 2026
@@ -48,7 +50,7 @@ El sistema se publica en **Render** (aplicación web) con la base de datos en **
 
 1. En Supabase, crear un proyecto y copiar la cadena de conexión **Session pooler** (botón *Connect*).
 2. En Render, *New › Blueprint*, elegir este repositorio y pegar esa cadena en `DATABASE_URL`.
-3. Al terminar el despliegue, el sistema queda en `https://sigecen.onrender.com` (o el nombre que asigne Render) con los datos de demostración cargados.
+3. Al terminar el despliegue, el sistema queda en <https://sigecen.onrender.com> con los datos de demostración cargados.
 
 El archivo `render.yaml` contiene la configuración. El detalle está en el Manual Técnico, capítulo 11.
 
