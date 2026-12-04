@@ -33,7 +33,7 @@ docker compose up -d --build
 docker compose exec web python manage.py cargar_demo
 ```
 
-Abrir <http://localhost:8000>. Usuarios de demostración (contraseña `Sigecen2026!`):
+Abrir <http://localhost:8000>. Usuarios de demostración (en la instalación local, contraseña `Sigecen2026!`):
 
 | Usuario | Rol |
 |---|---|
@@ -42,7 +42,7 @@ Abrir <http://localhost:8000>. Usuarios de demostración (contraseña `Sigecen20
 | tecnico | Técnico SIG |
 | vbos, ins | Clientes |
 
-> Cambie estas contraseñas antes de publicar el sistema en internet.
+> En el sistema publicado en internet la contraseña es distinta: se define con la variable `CLAVE_DEMO` en el hosting y se entrega en el Manual de Usuario.
 
 ## Publicación en internet (gratuita)
 

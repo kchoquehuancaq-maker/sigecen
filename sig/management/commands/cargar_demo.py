@@ -11,6 +11,7 @@ import uuid
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
+import os
 from pathlib import Path
 
 from django.conf import settings
@@ -28,7 +29,7 @@ from sig import servicios
 from sig.models import CapaGeografica
 
 DATOS = Path(settings.BASE_DIR) / "datos_demo"
-CLAVE = "Sigecen2026!"
+CLAVE = os.environ.get("CLAVE_DEMO") or "Sigecen2026!"   # en internet se define CLAVE_DEMO
 
 
 def usuario(username, nombre, apellido, rol, correo, cliente=None, superuser=False):

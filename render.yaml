@@ -23,3 +23,5 @@ services:
         value: "2"
       - key: CARGAR_DEMO
         value: "1"
+      - key: CLAVE_DEMO          # contraseña de evaluación de los usuarios de demostración
+        sync: false

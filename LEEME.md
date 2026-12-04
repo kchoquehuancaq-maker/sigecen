@@ -40,7 +40,7 @@ Abra **http://localhost:8000** en Safari o Chrome.
 docker compose exec web python manage.py cargar_demo --viviendas datos_externos/bucarest_puntos.gpkg
 ```
 
-### Usuarios de demostración (contraseña: `Sigecen2026!`)
+### Usuarios de demostración (instalación local, contraseña: `Sigecen2026!`)
 
 | Usuario | Rol | Qué ve |
 |---|---|---|
